@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Jarvis Voz</title>
+
+<style>
+body{
+background:#0b0b0b;
+color:#00ff9c;
+font-family:monospace;
+text-align:center;
+}
+
+#chat{
+width:500px;
+height:350px;
+margin:40px auto;
+border:1px solid #00ff9c;
+padding:10px;
+overflow:auto;
+text-align:left;
+}
+
+button{
+padding:12px 20px;
+background:black;
+color:#00ff9c;
+border:1px solid #00ff9c;
+cursor:pointer;
+}
+</style>
+
+</head>
+<body>
+
+<h2>Jarvis Voice Test</h2>
+
+<div id="chat"></div>
+
+<button onclick="startListening()">🎤 Falar com Jarvis</button>
+
+<script>
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+const recognition = new SpeechRecognition()
+
+recognition.lang = "pt-BR"
+recognition.continuous = false
+recognition.interimResults = false
+
+function falar(texto){
+
+const fala = new SpeechSynthesisUtterance(texto)
+fala.lang="pt-BR"
+
+speechSynthesis.speak(fala)
+
+}
+
+function responder(frase){
+
+frase = frase.toLowerCase()
+
+if(!frase.includes("jarvis")) return null
+
+if(frase.includes("hora"))
+return "Agora são " + new Date().toLocaleTimeString()
+
+if(frase.includes("data"))
+return "Hoje é " + new Date().toLocaleDateString()
+
+if(frase.includes("oi"))
+return "Olá, estou ouvindo"
+
+if(frase.includes("quem é você"))
+return "Eu sou o Jarvis"
+
+return "Comando não reconhecido"
+
+}
+
+function startListening(){
+
+recognition.start()
+
+}
+
+recognition.onresult = function(event){
+
+const texto = event.results[0][0].transcript
+
+addMessage("Você: " + texto)
+
+const resposta = responder(texto)
+
+if(resposta){
+addMessage("Jarvis: " + resposta)
+falar(resposta)
+}
+
+}
+
+function addMessage(msg){
+
+const chat = document.getElementById("chat")
+
+chat.innerHTML += "<div>"+msg+"</div>"
+
+chat.scrollTop = chat.scrollHeight
+
+}
+
+</script>
+
+</body>
+</html>
